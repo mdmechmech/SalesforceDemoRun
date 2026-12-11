@@ -11,7 +11,7 @@ const RAISON = 'Budget insuffisant ou non validé';
 // Fichier partagé avec les autres tests : une entrée par piste convertie
 const FICHIER_OPPORTUNITES = path.join(__dirname, '..', 'test-data', 'opportunities.json');
 
-function enregistrerConversion(donnees: Record<string, string>) {
+function enregistrerConversion(donnees: Record<string, string | boolean>) {
   fs.mkdirSync(path.dirname(FICHIER_OPPORTUNITES), { recursive: true });
   const liste = fs.existsSync(FICHIER_OPPORTUNITES)
     ? JSON.parse(fs.readFileSync(FICHIER_OPPORTUNITES, 'utf-8') || '[]')
@@ -43,10 +43,27 @@ async function ouvrirPisteNouveau(page: Page) {
   await expect(page).toHaveURL(/\/lightning\/o\/Lead\/list/);
   await expect(visible(page.getByText('Pistes', { exact: true }))).toBeVisible({ timeout: 20_000 });
 
-  // Attendre que le tableau soit chargé, puis lire le texte de chaque ligne
+  /*/ Attendre que le tableau soit chargé, puis lire le texte de chaque ligne
   const lignes = page.locator('tbody tr').filter({ visible: true });
   await expect(lignes.first()).toBeVisible({ timeout: 20_000 });
+  const textes = await lignes.allInnerTexts(); */
+
+    // Attendre que le tableau soit chargé
+  const lignes = page.locator('tbody tr').filter({ visible: true });
+  await expect(lignes.first()).toBeVisible({ timeout: 20_000 });
+
+  // Salesforce ne charge qu'une partie des lignes : faire défiler jusqu'en bas
+  // tant que de nouvelles lignes apparaissent
+  let nombre = 0;
+  for (let i = 0; i < 15; i++) {
+    const nouveauNombre = await lignes.count();
+    if (nouveauNombre === nombre) break;
+    nombre = nouveauNombre;
+    await lignes.last().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1_500);
+  }
   const textes = await lignes.allInnerTexts();
+  
 
   // Première ligne avec un e-mail en .test et le statut « Nouveau »
   const index = textes.findIndex((t) => /@\S+\.test\b/.test(t) && /\bNouveau\b/.test(t));
@@ -99,7 +116,7 @@ test.describe.serial('Progression du statut de piste', () => {
     await expect(async () => {
       await champRaison.click();
       await expect(options.first()).toBeVisible({ timeout: 2_000 });
-    }, 'La liste « Raison de non qualification » ne s\'ouvre pas').toPass({ timeout: 15_000 });
+    }, "La liste « Raison de non qualification » ne s'ouvre pas").toPass({ timeout: 15_000 });
 
     const textes = (await options.allInnerTexts()).map((t) => t.trim());
     expect(textes, `Option manquante : ${RAISON}`).toContain(RAISON);
@@ -120,72 +137,88 @@ test.describe.serial('Progression du statut de piste', () => {
     await boutonTermine(page).click();
     await expect(etapeEnCours(page)).toContainText('Out', { timeout: 15_000 });
   });
+});
 
-  test('Cas 2 : Nouveau → Contacted → Converti', async ({ page }) => {
-    const { nomPiste, societe } = await ouvrirPisteNouveau(page);
-    test.info().annotations.push({ type: 'piste', description: `${nomPiste} (${societe})` });
+// Deux conversions : une opportunité réservée au scénario « gagnée », une au scénario « perdue »
+const SCENARIOS_OPPORTUNITE = ['gagnee', 'perdue'];
 
-    // Nouveau → Contacted
-    await passerAContacted(page);
+test.describe.serial('Conversion de pistes en opportunités', () => {
+  for (const scenario of SCENARIOS_OPPORTUNITE) {
+    test(`Cas 2 : Nouveau → Contacted → Converti (opportunité « ${scenario} »)`, async ({ page }) => {
+      const { nomPiste, societe } = await ouvrirPisteNouveau(page);
+      test
+        .info()
+        .annotations.push(
+          { type: 'piste', description: `${nomPiste} (${societe})` },
+          { type: 'scénario', description: scenario },
+        );
 
-    // Sélection de l'étape « Converti » puis « Sélectionner Statut converti(e) »
-    await etape(page, 'Converti').click();
-    const boutonConverti = visible(page.getByRole('button', { name: /Sélectionner Statut converti/ }));
-    await expect(boutonConverti).toBeVisible({ timeout: 10_000 });
-    await boutonConverti.click();
+      // Nouveau → Contacted
+      await passerAContacted(page);
 
-    // Page « Convertir <piste> »
-    await expect(visible(page.getByText(`Convertir ${nomPiste}`))).toBeVisible({ timeout: 20_000 });
+      // Sélection de l'étape « Converti » puis « Sélectionner Statut converti(e) »
+      await etape(page, 'Converti').click();
+      const boutonConverti = visible(page.getByRole('button', { name: /Sélectionner Statut converti/ }));
+      await expect(boutonConverti).toBeVisible({ timeout: 10_000 });
+      await boutonConverti.click();
 
-    // Compte : case « Nom du compte » = société de la piste
-    const champCompte = visible(page.getByLabel(/Nom du compte/));
-    await expect(champCompte).toHaveValue(societe);
-    const compteAffiche = (await champCompte.inputValue()).trim();
+      // Page « Convertir <piste> »
+      await expect(visible(page.getByText(`Convertir ${nomPiste}`))).toBeVisible({ timeout: 20_000 });
 
-    // Contact : « <civilité> <nom> », par ex. « Ms. Claire Bernard »
-    const contact = new RegExp(`^\\s*${CIVILITES}?\\s*${nomPiste}\\s*$`);
-    const champContact = visible(page.getByText(contact));
-    await expect(champContact, `Contact « ${nomPiste} » absent`).toBeVisible();
-    const contactAffiche = (await champContact.innerText()).trim();
-    // La fenêtre de confirmation affiche le contact sans civilité
-    const contactSansCivilite = contactAffiche.replace(new RegExp(`^${CIVILITES}\\s*`), '');
+      // Compte : case « Nom du compte » = société de la piste
+      const champCompte = visible(page.getByLabel(/Nom du compte/));
+      await expect(champCompte).toHaveValue(societe);
+      const compteAffiche = (await champCompte.inputValue()).trim();
 
-    // Opportunité : « <société>- », par ex. « Transports Lumière- »
-    const champOpportunite = visible(page.getByText(`${societe}-`, { exact: true }));
-    await expect(champOpportunite, 'Nom de l\'opportunité incorrect').toBeVisible();
-    const opportuniteAffichee = (await champOpportunite.innerText()).trim();
+      // Contact : « <civilité> <nom> », par ex. « Ms. Claire Bernard »
+      const contact = new RegExp(`^\\s*${CIVILITES}?\\s*${nomPiste}\\s*$`);
+      const champContact = visible(page.getByText(contact));
+      await expect(champContact, `Contact « ${nomPiste} » absent`).toBeVisible();
+      const contactAffiche = (await champContact.innerText()).trim();
+      // La fenêtre de confirmation affiche le contact sans civilité
+      const contactSansCivilite = contactAffiche.replace(new RegExp(`^${CIVILITES}\\s*`), '');
 
-    // Statut converti
-    await expect(visible(page.getByText('Qualified', { exact: true }))).toBeVisible();
+      // Opportunité : « <société>- », par ex. « Transports Lumière- »
+      const champOpportunite = visible(page.getByText(`${societe}-`, { exact: true }));
+      await expect(champOpportunite, "Nom de l'opportunité incorrect").toBeVisible();
+      const opportuniteAffichee = (await champOpportunite.innerText()).trim();
 
-    // Garder les valeurs dans le rapport
-    test.info().annotations.push(
-      { type: 'compte', description: compteAffiche },
-      { type: 'contact', description: contactAffiche },
-      { type: 'opportunité', description: opportuniteAffichee },
-    );
+      // Statut converti
+      await expect(visible(page.getByText('Qualified', { exact: true }))).toBeVisible();
 
-    // « Convertir »
-    await visible(page.getByRole('button', { name: 'Convertir', exact: true })).click();
+      // Garder les valeurs dans le rapport
+      test
+        .info()
+        .annotations.push(
+          { type: 'compte', description: compteAffiche },
+          { type: 'contact', description: contactAffiche },
+          { type: 'opportunité', description: opportuniteAffichee },
+        );
 
-    // Fenêtre « Votre piste a été convertie » : mêmes compte, contact et opportunité
-    const confirmation = visible(page.getByRole('dialog').filter({ hasText: 'Votre piste a été convertie' }));
-    await expect(confirmation).toBeVisible({ timeout: 30_000 });
-    await expect(confirmation, 'Compte différent dans la confirmation').toContainText(compteAffiche);
-    await expect(confirmation, 'Contact différent dans la confirmation').toContainText(contactSansCivilite);
-    await expect(confirmation, 'Opportunité différente dans la confirmation').toContainText(opportuniteAffichee);
+      // « Convertir »
+      await visible(page.getByRole('button', { name: 'Convertir', exact: true })).click();
 
-    // Enregistrer la conversion pour les tests suivants (seulement si la confirmation est correcte)
-    enregistrerConversion({
-      piste: nomPiste,
-      compte: compteAffiche,
-      contact: contactSansCivilite,
-      opportunite: opportuniteAffichee,
+      // Fenêtre « Votre piste a été convertie » : mêmes compte, contact et opportunité
+      const confirmation = visible(page.getByRole('dialog').filter({ hasText: 'Votre piste a été convertie' }));
+      await expect(confirmation).toBeVisible({ timeout: 30_000 });
+      await expect(confirmation, 'Compte différent dans la confirmation').toContainText(compteAffiche);
+      await expect(confirmation, 'Contact différent dans la confirmation').toContainText(contactSansCivilite);
+      await expect(confirmation, 'Opportunité différente dans la confirmation').toContainText(opportuniteAffichee);
+
+      // Enregistrer la conversion pour les tests suivants (seulement si la confirmation est correcte)
+      enregistrerConversion({
+        piste: nomPiste,
+        compte: compteAffiche,
+        contact: contactSansCivilite,
+        opportunite: opportuniteAffichee,
+        scenario,
+        utilisee: false,
+      });
+
+      // « Accéder aux pistes » → retour sur la liste des pistes
+      await confirmation.getByRole('button', { name: 'Accéder aux pistes' }).click();
+      await expect(page).toHaveURL(/\/lightning\/o\/Lead\/list/, { timeout: 20_000 });
+      await expect(visible(page.getByText('Pistes', { exact: true }))).toBeVisible();
     });
-
-    // « Accéder aux pistes » → retour sur la liste des pistes
-    await confirmation.getByRole('button', { name: 'Accéder aux pistes' }).click();
-    await expect(page).toHaveURL(/\/lightning\/o\/Lead\/list/, { timeout: 20_000 });
-    await expect(visible(page.getByText('Pistes', { exact: true }))).toBeVisible();
-  });
+  }
 });

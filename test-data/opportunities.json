@@ -5,5 +5,187 @@
     "contact": "Ibrahima Ba",
     "opportunite": "Sahel Distribution-",
     "date": "2026-12-11T00:14:51.967Z"
+  },
+  {
+    "piste": "Julie Lambert",
+    "compte": "Salon Tech Expo",
+    "contact": "Julie Lambert",
+    "opportunite": "Salon Tech Expo-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:04:42.817Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:05:04.560Z"
+  },
+  {
+    "piste": "Julien Martin",
+    "compte": "Groupe Arvalis",
+    "contact": "Julien Martin",
+    "opportunite": "Groupe Arvalis-",
+    "scenario": "perdue",
+    "utilisee": true,
+    "date": "2026-12-11T01:04:49.460Z",
+    "resultat": "Closed Lost",
+    "fermeLe": "2026-12-11T01:16:23.637Z"
+  },
+  {
+    "piste": "Laura Moreau",
+    "compte": "Assurances Prévia",
+    "contact": "Laura Moreau",
+    "opportunite": "Assurances Prévia-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:12:39.693Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:13:01.247Z"
+  },
+  {
+    "piste": "Lucas Girard",
+    "compte": "Partenaire Odoo Ouest",
+    "contact": "Lucas Girard",
+    "opportunite": "Partenaire Odoo Ouest-",
+    "scenario": "perdue",
+    "utilisee": true,
+    "date": "2026-12-11T01:12:46.064Z"
+  },
+  {
+    "piste": "Marine Fontaine",
+    "compte": "Groupe Valoris",
+    "contact": "Marine Fontaine",
+    "opportunite": "Groupe Valoris-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:18:50.426Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:19:01.164Z"
+  },
+  {
+    "piste": "Élodie Roux",
+    "compte": "Mutuelle Avenir",
+    "contact": "Élodie Roux",
+    "opportunite": "Mutuelle Avenir-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:26:41.151Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:26:57.070Z"
+  },
+  {
+    "piste": "Guillaume Garcia",
+    "compte": "Industries du Rhône",
+    "contact": "Guillaume Garcia",
+    "opportunite": "Industries du Rhône-",
+    "scenario": "perdue",
+    "utilisee": true,
+    "date": "2026-12-11T01:26:47.776Z",
+    "resultat": "Closed Lost",
+    "fermeLe": "2026-12-11T01:52:57.979Z"
+  },
+  {
+    "piste": "Mathieu Vincent",
+    "compte": "Constructions Modernes",
+    "contact": "Mathieu Vincent",
+    "opportunite": "Constructions Modernes-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:36:00.132Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:37:33.139Z"
+  },
+  {
+    "piste": "Maxime Chevalier",
+    "compte": "Industries Mont Blanc",
+    "contact": "Maxime Chevalier",
+    "opportunite": "Industries Mont Blanc-",
+    "scenario": "perdue",
+    "utilisee": false,
+    "date": "2026-12-11T01:36:09.755Z"
+  },
+  {
+    "piste": "Nicolas Richard",
+    "compte": "Énergie Verte SAS",
+    "contact": "Nicolas Richard",
+    "opportunite": "Énergie Verte SAS-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:37:14.613Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:44:31.136Z"
+  },
+  {
+    "piste": "Ousmane Sarr",
+    "compte": "Teranga Assurances",
+    "contact": "Ousmane Sarr",
+    "opportunite": "Teranga Assurances-",
+    "scenario": "perdue",
+    "utilisee": false,
+    "date": "2026-12-11T01:37:24.066Z"
+  },
+  {
+    "piste": "Pauline Michel",
+    "compte": "Finances & Patrimoine",
+    "contact": "Pauline Michel",
+    "opportunite": "Finances & Patrimoine-",
+    "scenario": "perdue",
+    "utilisee": false,
+    "date": "2026-12-11T01:43:04.972Z"
+  },
+  {
+    "piste": "Romain Blanc",
+    "compte": "Services Industriels Atlantique",
+    "contact": "Romain Blanc",
+    "opportunite": "Services Industriels Atlantique-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:44:12.172Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:50:07.416Z"
+  },
+  {
+    "piste": "Sophie Robert",
+    "compte": "Clinique Saint-Roch",
+    "contact": "Sophie Robert",
+    "opportunite": "Clinique Saint-Roch-",
+    "scenario": "perdue",
+    "utilisee": false,
+    "date": "2026-12-11T01:44:21.361Z"
+  },
+  {
+    "piste": "Audrey Blanchard",
+    "compte": "Comptoir des Innovations",
+    "contact": "Audrey Blanchard",
+    "opportunite": "Comptoir des Innovations-",
+    "scenario": "gagnee",
+    "utilisee": true,
+    "date": "2026-12-11T01:49:45.599Z",
+    "resultat": "Closed Won",
+    "fermeLe": "2026-12-11T01:52:46.810Z"
+  },
+  {
+    "piste": "Cédric Moreau",
+    "compte": "Transports du Sud",
+    "contact": "Cédric Moreau",
+    "opportunite": "Transports du Sud-",
+    "scenario": "perdue",
+    "utilisee": false,
+    "date": "2026-12-11T01:49:56.360Z"
+  },
+  {
+    "piste": "Mamadou Diouf",
+    "compte": "West Africa Solutions",
+    "contact": "Mamadou Diouf",
+    "opportunite": "West Africa Solutions-",
+    "scenario": "gagnee",
+    "utilisee": false,
+    "date": "2026-12-11T01:52:27.234Z"
+  },
+  {
+    "piste": "Sébastien Chevalier",
+    "compte": "Agroalimentaire du Nord",
+    "contact": "Sébastien Chevalier",
+    "opportunite": "Agroalimentaire du Nord-",
+    "scenario": "perdue",
+    "utilisee": false,
+    "date": "2026-12-11T01:52:35.972Z"
   }
 ]
